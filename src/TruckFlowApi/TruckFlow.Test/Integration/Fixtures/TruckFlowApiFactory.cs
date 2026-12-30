@@ -24,6 +24,7 @@ internal sealed class TruckFlowApiFactory : WebApplicationFactory<TruckFlow.Prog
         builder.UseSetting("JwtOptions:SecurityKey", new string('k', 64) + "-truckflow-testes-integracao-http");
         builder.UseSetting("JwtOptions:Issuer", "TruckFlow");
         builder.UseSetting("JwtOptions:Audience", "TruckFlow");
+        builder.UseSetting("CheckInQr:SecurityKey", new string('q', 48) + "-truckflow-testes-qr-checkin");
         builder.UseSetting("EntraIdOptions:ClientId", "");
 
         for (var i = 0; i < _desenvolvedorEmails.Length; i++)

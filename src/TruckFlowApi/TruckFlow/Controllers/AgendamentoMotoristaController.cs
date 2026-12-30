@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using TruckFlow.Application.Interfaces;
 using TruckFlow.Domain.Dto.Agendamento;
+using TruckFlow.Domain.Dto.CheckInQr;
 using TruckFlow.Domain.Dto.RelatorioMotorista;
 
 namespace TruckFlow.Controllers
@@ -13,13 +14,16 @@ namespace TruckFlow.Controllers
     {
         private readonly IAgendamentoMotoristaService _service;
         private readonly IRelatorioMotoristaService _relatorioService;
+        private readonly ICheckInQrService _checkInQr;
 
         public AgendamentoMotoristaController(
             IAgendamentoMotoristaService service,
-            IRelatorioMotoristaService relatorioService)
+            IRelatorioMotoristaService relatorioService,
+            ICheckInQrService checkInQr)
         {
             _service = service;
             _relatorioService = relatorioService;
+            _checkInQr = checkInQr;
         }
 
         /// <summary>
@@ -56,6 +60,16 @@ namespace TruckFlow.Controllers
         {
             var agendamentos = await _service.GetDriverAppointments(token);
             return Ok(agendamentos);
+        }
+
+        [HttpGet("{agendamentoId:guid}/check-in/qr")]
+        [ProducesResponseType(typeof(CheckInQrMotoristaResponseDto), 200)]
+        [ProducesResponseType(400)]
+        [ProducesResponseType(404)]
+        public async Task<IActionResult> GetQrCheckIn([FromRoute] Guid agendamentoId, CancellationToken token = default)
+        {
+            var qr = await _checkInQr.ObterParaMotoristaAsync(agendamentoId, token);
+            return Ok(qr);
         }
 
         [HttpGet("relatorio")]

@@ -69,6 +69,12 @@ internal sealed class FakeAgendamentoRepositorioParaExpiracao : IAgendamentoRepo
     public Task<AgendamentoEntity?> GetByIdAcrossTenants(Guid id, CancellationToken token = default) =>
         throw new NotImplementedException();
 
+    public Task<AgendamentoEntity?> ObterParaLeituraQrAsync(Guid id, CancellationToken token = default) =>
+        throw new NotImplementedException();
+
+    public Task<List<Guid>> ListarIdsComReservaNoPeriodoAsync(DateTime deUtc, DateTime ateUtc, CancellationToken token = default) =>
+        throw new NotImplementedException();
+
     public Task<List<AgendamentoEntity>> GetAll(CancellationToken token = default) =>
         throw new NotImplementedException();
 

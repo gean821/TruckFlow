@@ -26,6 +26,12 @@ internal sealed class ThrowingOnAddRangeAgendamentoRepositorio(IAgendamentoRepos
     public Task<Agendamento?> GetByIdAcrossTenants(Guid id, CancellationToken token = default) =>
         inner.GetByIdAcrossTenants(id, token);
 
+    public Task<Agendamento?> ObterParaLeituraQrAsync(Guid id, CancellationToken token = default) =>
+        inner.ObterParaLeituraQrAsync(id, token);
+
+    public Task<List<Guid>> ListarIdsComReservaNoPeriodoAsync(DateTime deUtc, DateTime ateUtc, CancellationToken token = default) =>
+        inner.ListarIdsComReservaNoPeriodoAsync(deUtc, ateUtc, token);
+
     public Task<List<Agendamento>> GetAll(CancellationToken token = default) =>
         inner.GetAll(token);
 
