@@ -93,6 +93,11 @@ namespace TruckFlow.Domain.Entities
                 throw new DomainException("Esta vaga é exclusiva de outro fornecedor.");
             }
 
+            if (tipoVeiculo.HasValue && !Enum.IsDefined(tipoVeiculo.Value))
+            {
+                throw new DomainException("Tipo de veículo inválido.");
+            }
+
             StatusAgendamento = StatusAgendamento.Agendado;
             UsuarioId = usuarioId;
             NotaFiscalId = notaFiscal.Id;

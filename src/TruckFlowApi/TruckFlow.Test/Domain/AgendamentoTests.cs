@@ -441,6 +441,33 @@ public class AgendamentoTests
     }
 
     [Fact]
+    public void Reservar_TipoVeiculoForaDoEnum_LancaException()
+    {
+        var produtoId = Guid.NewGuid();
+        var agendamento = CriarAgendamentoDisponivel(produtoId: produtoId);
+        var notaFiscal = CriarNotaFiscal(produtoId: produtoId);
+
+        var ex = Assert.Throws<DomainException>(() =>
+            agendamento.Reservar(Guid.NewGuid(), notaFiscal, (TipoVeiculo)0, "ABC1234"));
+
+        Assert.Contains("Tipo de veículo inválido", ex.Message);
+        Assert.Equal(StatusAgendamento.Disponivel, agendamento.StatusAgendamento);
+    }
+
+    [Fact]
+    public void Reservar_SemTipoVeiculo_Reserva()
+    {
+        var produtoId = Guid.NewGuid();
+        var agendamento = CriarAgendamentoDisponivel(produtoId: produtoId);
+        var notaFiscal = CriarNotaFiscal(produtoId: produtoId);
+
+        agendamento.Reservar(Guid.NewGuid(), notaFiscal, null, "ABC1234");
+
+        Assert.Equal(StatusAgendamento.Agendado, agendamento.StatusAgendamento);
+        Assert.Null(agendamento.TipoVeiculo);
+    }
+
+    [Fact]
     public void ValidarCheckInNaData_AgendadoDentroDaJanela_NaoLanca()
     {
         var agendamento = CriarAgendamentoDisponivel();

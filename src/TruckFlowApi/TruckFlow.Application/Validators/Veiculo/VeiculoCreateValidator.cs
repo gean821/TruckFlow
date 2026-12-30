@@ -23,7 +23,9 @@ namespace TruckFlow.Application.Validators.Veiculo
 
             RuleFor(x => x.TipoVeiculo)
                 .NotEmpty()
-                .WithMessage("Deve ser selecionado o tipo do veículo.");
+                .WithMessage("Deve ser selecionado o tipo do veículo.")
+                .IsInEnum()
+                .WithMessage("Tipo de veículo inválido.");
         }
     }
 }
