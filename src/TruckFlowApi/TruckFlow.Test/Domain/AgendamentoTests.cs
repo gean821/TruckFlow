@@ -440,6 +440,69 @@ public class AgendamentoTests
         Assert.Empty(agendamento.DomainEvents);
     }
 
+    [Fact]
+    public void Reservar_TipoVeiculoForaDoEnum_LancaException()
+    {
+        var produtoId = Guid.NewGuid();
+        var agendamento = CriarAgendamentoDisponivel(produtoId: produtoId);
+        var notaFiscal = CriarNotaFiscal(produtoId: produtoId);
+
+        var ex = Assert.Throws<DomainException>(() =>
+            agendamento.Reservar(Guid.NewGuid(), notaFiscal, (TipoVeiculo)0, "ABC1234"));
+
+        Assert.Contains("Tipo de veículo inválido", ex.Message);
+        Assert.Equal(StatusAgendamento.Disponivel, agendamento.StatusAgendamento);
+    }
+
+    [Fact]
+    public void Reservar_SemTipoVeiculo_Reserva()
+    {
+        var produtoId = Guid.NewGuid();
+        var agendamento = CriarAgendamentoDisponivel(produtoId: produtoId);
+        var notaFiscal = CriarNotaFiscal(produtoId: produtoId);
+
+        agendamento.Reservar(Guid.NewGuid(), notaFiscal, null, "ABC1234");
+
+        Assert.Equal(StatusAgendamento.Agendado, agendamento.StatusAgendamento);
+        Assert.Null(agendamento.TipoVeiculo);
+    }
+
+    [Fact]
+    public void ValidarCheckInNaData_AgendadoDentroDaJanela_NaoLanca()
+    {
+        var agendamento = CriarAgendamentoDisponivel();
+        agendamento.AlterarStatus(StatusAgendamento.Agendado);
+
+        agendamento.ValidarCheckInNaData(DateTime.UtcNow);
+    }
+
+    [Fact]
+    public void ValidarCheckInNaData_AgendadoComJanelaEncerrada_Lanca()
+    {
+        var agendamento = CriarAgendamentoDisponivel(dataInicio: DateTime.UtcNow.AddHours(-2), dataFim: DateTime.UtcNow.AddMinutes(-1));
+        agendamento.AlterarStatus(StatusAgendamento.Agendado);
+
+        var ex = Assert.Throws<DomainException>(() => agendamento.ValidarCheckInNaData(DateTime.UtcNow));
+
+        Assert.Contains("janela", ex.Message);
+    }
+
+    [Theory]
+    [InlineData(StatusAgendamento.Cancelado, "cancelado")]
+    [InlineData(StatusAgendamento.Expirado, "expirou")]
+    [InlineData(StatusAgendamento.EmAndamento, "Check-in já realizado")]
+    [InlineData(StatusAgendamento.Finalizado, "finalizado")]
+    [InlineData(StatusAgendamento.Disponivel, "não tem reserva")]
+    public void ValidarCheckInNaData_ForaDeAgendado_Lanca(StatusAgendamento status, string trecho)
+    {
+        var agendamento = CriarAgendamentoDisponivel();
+        agendamento.StatusAgendamento = status;
+
+        var ex = Assert.Throws<DomainException>(() => agendamento.ValidarCheckInNaData(DateTime.UtcNow));
+
+        Assert.Contains(trecho, ex.Message);
+    }
+
     private static Agendamento CriarAgendamentoDisponivel(
         Guid? produtoId = null,
         Guid? fornecedorId = null,

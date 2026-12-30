@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using TruckFlow.Application.Interfaces;
 using TruckFlow.Domain.Dto.Agendamento;
+using TruckFlow.Domain.Dto.CheckInQr;
 using TruckFlow.Domain.Entities;
 namespace TruckFlow.Controllers
 {
@@ -11,10 +12,12 @@ namespace TruckFlow.Controllers
     public sealed class AgendamentoAdminController : ControllerBase
     {
         private readonly IAgendamentoAdminService _service;
+        private readonly ICheckInQrService _checkInQr;
 
-        public AgendamentoAdminController(IAgendamentoAdminService service)
+        public AgendamentoAdminController(IAgendamentoAdminService service, ICheckInQrService checkInQr)
         {
             _service = service;
+            _checkInQr = checkInQr;
         }
 
         [HttpPost]
@@ -55,6 +58,17 @@ namespace TruckFlow.Controllers
         {
             await _service.RegistrarChegadaAsync(agendamentoId, token);
             return NoContent();
+        }
+
+        [HttpPost("check-in/qr/ler")]
+        [Authorize(Roles = RoleGroups.CanCheckIn)]
+        [ProducesResponseType(typeof(CheckInQrLeituraResponseDto), 200)]
+        public async Task<IActionResult> LerQrCheckIn(
+            [FromBody] CheckInQrLerDto dto,
+            CancellationToken token = default)
+        {
+            var leitura = await _checkInQr.LerAsync(dto, token);
+            return Ok(leitura);
         }
 
         [HttpPatch("{agendamentoId}/check-out")]

@@ -8,6 +8,7 @@ using TruckFlow.Configuration;
 using TruckFlow.Domain.Contracts;
 using TruckFlow.Domain.Entities;
 using TruckFlow.Extensions.Agendamento;
+using TruckFlow.Extensions.CheckInQr;
 using TruckFlow.Extensions.AppMobile;
 using TruckFlow.Extensions.Audit;
 using TruckFlow.Extensions.Auth;
@@ -96,6 +97,7 @@ namespace TruckFlow
             builder.Services.AddEmail(builder.Configuration);
             builder.Services.AddRateLimitingDependency();
             builder.Services.AddAppMobile(builder.Configuration);
+            builder.Services.AddCheckInQr(builder.Configuration, builder.Environment);
 
             builder.Services.AddEndpointsApiExplorer();
 

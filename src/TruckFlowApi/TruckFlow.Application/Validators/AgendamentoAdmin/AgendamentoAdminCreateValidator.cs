@@ -26,6 +26,9 @@ namespace TruckFlow.Application.Validators.AgendamentoMotorista
 
             RuleFor(x => x.ProdutoId)
                 .NotEmpty().WithMessage("O agendamento precisa de no mínimo um produto.");
+
+            RuleFor(x => x.TipoVeiculo)
+                .IsInEnum().WithMessage("Tipo de veículo inválido.");
             
         }
     }

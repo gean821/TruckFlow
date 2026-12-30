@@ -67,6 +67,38 @@ public class AgendamentoAdminCreateValidatorTests
         Assert.Contains(resultado.Errors, e => e.PropertyName == "ProdutoId");
     }
 
+    [Fact]
+    public void Validate_SemTipoVeiculo_PassaSemErros()
+    {
+        var dto = CriarDtoValido();
+        dto.TipoVeiculo = null;
+
+        Assert.True(_validator.Validate(dto).IsValid);
+    }
+
+    [Fact]
+    public void Validate_TipoVeiculoValido_PassaSemErros()
+    {
+        var dto = CriarDtoValido();
+        dto.TipoVeiculo = TipoVeiculo.BiTrem;
+
+        Assert.True(_validator.Validate(dto).IsValid);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(99)]
+    public void Validate_TipoVeiculoForaDoEnum_RetornaErro(int valor)
+    {
+        var dto = CriarDtoValido();
+        dto.TipoVeiculo = (TipoVeiculo)valor;
+
+        var resultado = _validator.Validate(dto);
+
+        Assert.False(resultado.IsValid);
+        Assert.Contains(resultado.Errors, e => e.PropertyName == "TipoVeiculo");
+    }
+
     private static AgendamentoAdminCreateDto CriarDtoValido() =>
         new()
         {

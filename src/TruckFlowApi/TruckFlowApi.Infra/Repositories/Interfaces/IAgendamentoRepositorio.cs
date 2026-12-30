@@ -39,6 +39,10 @@ namespace TruckFlowApi.Infra.Repositories.Interfaces
         /// por design) que precisam resolver o EmpresaId do recurso antes de ativar WithTenant.
         /// </summary>
         Task<Agendamento?> GetByIdAcrossTenants(Guid id, CancellationToken token = default);
+
+        Task<Agendamento?> ObterParaLeituraQrAsync(Guid id, CancellationToken token = default);
+
+        Task<List<Guid>> ListarIdsComReservaNoPeriodoAsync(DateTime deUtc, DateTime ateUtc, CancellationToken token = default);
         public Task<List<Agendamento>> GetAll(CancellationToken token = default);
 
         Task<PagedResponse<AgendamentoAdminResponse>> GetAdminViewAsync(

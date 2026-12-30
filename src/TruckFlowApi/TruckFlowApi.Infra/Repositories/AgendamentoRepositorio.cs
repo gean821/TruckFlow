@@ -536,6 +536,34 @@ namespace TruckFlowApi.Infra.Repositories
                     .ThenInclude(x => x!.Produto)
                 .FirstOrDefaultAsync(x => x.Id == id, token);
 
+        public async Task<Agendamento?> ObterParaLeituraQrAsync(
+            Guid id,
+            CancellationToken token = default) =>
+            await _db.Agendamento
+                .AsNoTracking()
+                .Include(x => x.Fornecedor)
+                .Include(x => x.Produto)
+                .Include(x => x.Usuario)
+                    .ThenInclude(u => u!.Motorista)
+                .Include(x => x.NotaFiscal)
+                    .ThenInclude(n => n!.Fornecedor)
+                .Include(x => x.UnidadeEntrega)
+                .Include(x => x.LocalDescarga)
+                .Include(x => x.Grade)
+                    .ThenInclude(g => g!.Produto)
+                .FirstOrDefaultAsync(x => x.Id == id, token);
+
+        public async Task<List<Guid>> ListarIdsComReservaNoPeriodoAsync(
+            DateTime deUtc,
+            DateTime ateUtc,
+            CancellationToken token = default) =>
+            await _db.Agendamento
+                .AsNoTracking()
+                .Where(Agendamento.TemReserva)
+                .Where(x => x.DataFim >= deUtc && x.DataInicio <= ateUtc)
+                .Select(x => x.Id)
+                .ToListAsync(token);
+
         public async Task<List<Agendamento>> GetByMotoristaId(
             Guid motoristaId,
             CancellationToken token = default

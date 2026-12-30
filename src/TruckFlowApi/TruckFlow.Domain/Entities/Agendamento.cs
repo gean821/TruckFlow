@@ -93,6 +93,11 @@ namespace TruckFlow.Domain.Entities
                 throw new DomainException("Esta vaga é exclusiva de outro fornecedor.");
             }
 
+            if (tipoVeiculo.HasValue && !Enum.IsDefined(tipoVeiculo.Value))
+            {
+                throw new DomainException("Tipo de veículo inválido.");
+            }
+
             StatusAgendamento = StatusAgendamento.Agendado;
             UsuarioId = usuarioId;
             NotaFiscalId = notaFiscal.Id;
@@ -199,6 +204,35 @@ namespace TruckFlow.Domain.Entities
                && (StatusAgendamento == StatusAgendamento.Disponivel
                    || StatusAgendamento == StatusAgendamento.Pendente
                    || StatusAgendamento == StatusAgendamento.Agendado);
+
+        public void ValidarCheckInNaData(DateTime referenciaUtc)
+        {
+            switch (StatusAgendamento)
+            {
+                case StatusAgendamento.Agendado when DataFim > referenciaUtc:
+                    return;
+
+                case StatusAgendamento.Agendado:
+                    throw new DomainException("A janela deste agendamento já terminou.");
+
+                case StatusAgendamento.Expirado:
+                    throw new DomainException("Este agendamento expirou: o caminhão não chegou dentro da janela.");
+
+                case StatusAgendamento.Cancelado:
+                    throw new DomainException("Este agendamento foi cancelado.");
+
+                case StatusAgendamento.EmAndamento:
+                    throw new DomainException(ChegouEm.HasValue
+                        ? $"Check-in já realizado às {TimeZoneInfo.ConvertTimeFromUtc(ChegouEm.Value, Grade.OperationalTimeZone):HH:mm}."
+                        : "Check-in já realizado.");
+
+                case StatusAgendamento.Finalizado:
+                    throw new DomainException("Este agendamento já foi finalizado.");
+
+                default:
+                    throw new DomainException("Este horário não tem reserva.");
+            }
+        }
 
         public void Expirar()
         {
